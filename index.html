@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis 360 Copilot — Cinematic HUD</title>
+
+    <!-- Chart.js + Annotation plugin (for sentiment zones) -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"
+    ></script>
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Universe (parallax starfield) -->
+    <div class="canvas-wrap">
+      <canvas class="universe" id="layerBack"></canvas>
+      <canvas class="universe" id="layerMid"></canvas>
+      <canvas class="universe" id="layerFront"></canvas>
+    </div>
+    <div class="scanlines"></div>
+
+    <!-- Boot Overlay -->
+    <div
+      class="boot"
+      id="boot"
+      role="dialog"
+      aria-label="System Initialization"
+    >
+      <div class="boot-panel">
+        <div class="boot-title">
+          <span class="dot big"></span>
+          Initializing Jarvis 360 Copilot…
+        </div>
+        <ul class="boot-diag mono" id="bootList">
+          <li>🔧 Loading voice engine…</li>
+          <li>📊 Activating chart module…</li>
+          <li>🧾 Wiring audit tab…</li>
+          <li>🎨 Establishing cockpit visuals…</li>
+        </ul>
+        <div class="boot-cta">
+          <!-- This button is the required user gesture to unlock audio + mic -->
+          <button class="btn" id="bootBtn" aria-label="Initialize Systems">
+            Initialize Systems
+          </button>
+          <span class="mono hint-aux"
+            >Audio & mic enable on tap • Secure channel</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="topbar" role="banner" aria-label="HUD Top Bar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>Jarvis 360 Copilot</h1>
+      </div>
+
+      <!-- Settings: Language + Name -->
+      <div class="mode" aria-label="Preferences">
+        <label
+          class="pill"
+          for="langSelect"
+          title="Recognition & Voice language"
+        >
+          🌐
+          <select
+            id="langSelect"
+            style="
+              background: transparent;
+              border: none;
+              color: #021116;
+              font-weight: 800;
+              cursor: pointer;
+            "
+          >
+            <option value="en-IN" selected>English (India)</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="hi-IN">हिन्दी (India)</option>
+            <option value="ta-IN">தமிழ் (India)</option>
+            <option value="te-IN">తెలుగు (India)</option>
+          </select>
+        </label>
+        <button class="pill active" id="btnManual">Manual</button>
+        <button class="pill" id="btnAuto">Auto-Pilot</button>
+      </div>
+    </div>
+
+    <div
+      style="
+        width: min(1200px, 94vw);
+        margin: -6px auto 8px;
+        color: #a8eeff;
+        font-weight: 800;
+      "
+    >
+      <span id="displayName">Commander</span>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid" role="main">
+      <!-- Sectors -->
+      <div class="card" aria-label="Sectors">
+        <h3>Sector Access</h3>
+        <div class="sectors" id="sectors">
+          <button class="holo-btn" data-sym="INFY">
+            INFY <small>Infosys</small>
+          </button>
+          <button class="holo-btn" data-sym="TCS">
+            TCS <small>Tata Consultancy</small>
+          </button>
+          <button class="holo-btn" data-sym="HDFC">
+            HDFC <small>Banking</small>
+          </button>
+          <button class="holo-btn" data-sym="RELI">
+            RELI <small>Reliance</small>
+          </button>
+          <button class="holo-btn" data-sym="SBIN">
+            SBIN <small>State Bank</small>
+          </button>
+          <button class="holo-btn" data-sym="ITC">
+            ITC <small>FMCG</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center: Chart + Arc -->
+      <div class="center">
+        <div class="chart" aria-label="Analytics">
+          <div class="gridlines"></div>
+
+          <!-- Chart layer -->
+          <div class="chart-inner">
+            <canvas
+              id="chartCanvas"
+              aria-label="Stock Performance Chart"
+            ></canvas>
+          </div>
+
+          <!-- Cinematic reticle overlay -->
+          <div class="reticle" aria-hidden="true">
+            <svg width="92%" viewBox="0 0 500 500">
+              <circle
+                cx="250"
+                cy="250"
+                r="238"
+                fill="none"
+                stroke="rgba(0,240,255,.25)"
+                stroke-width="2"
+              />
+              <circle
+                cx="250"
+                cy="250"
+                r="180"
+                fill="none"
+                stroke="rgba(0,240,255,.18)"
+                stroke-width="2"
+                stroke-dasharray="8 8"
+              />
+              <circle
+                cx="250"
+                cy="250"
+                r="120"
+                fill="none"
+                stroke="rgba(0,240,255,.18)"
+                stroke-width="2"
+                stroke-dasharray="4 6"
+              />
+              <line
+                x1="250"
+                y1="0"
+                x2="250"
+                y2="40"
+                stroke="rgba(0,240,255,.35)"
+                stroke-width="2"
+              />
+              <line
+                x1="250"
+                y1="460"
+                x2="250"
+                y2="500"
+                stroke="rgba(0,240,255,.35)"
+                stroke-width="2"
+              />
+              <line
+                x1="0"
+                y1="250"
+                x2="40"
+                y2="250"
+                stroke="rgba(0,240,255,.35)"
+                stroke-width="2"
+              />
+              <line
+                x1="460"
+                y1="250"
+                x2="500"
+                y2="250"
+                stroke="rgba(0,240,255,.35)"
+                stroke-width="2"
+              />
+            </svg>
+          </div>
+
+          <!-- Arc Reactor -->
+          <div class="arc" aria-hidden="true">
+            <div class="arc-core-wrap" id="arcWrap">
+              <div class="ring r1"></div>
+              <div class="ring r2"></div>
+              <div class="ring r3"></div>
+              <div class="core" id="arcCore"></div>
+            </div>
+          </div>
+
+          <div class="hint mono">
+            NAV sentiment zones • reactor pulse mirrors confidence
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit -->
+      <div class="card" aria-label="Audit Log">
+        <h3>Audit Log</h3>
+        <div class="logs" id="logs" aria-live="polite"></div>
+        <div class="conf" aria-label="Confidence">
+          <div class="fill" id="confFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Controls -->
+    <div class="voice" role="contentinfo">
+      <button class="vbtn" id="btnSpeak">🎙️ Speak</button>
+      <button class="vbtn" id="btnStop">🛑 Stop</button>
+      <div class="transcript mono" id="transcript" aria-live="polite">
+        Awaiting input…
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
